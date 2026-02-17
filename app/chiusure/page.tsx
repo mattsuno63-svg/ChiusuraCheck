@@ -13,6 +13,9 @@ type ChiusuraRow = {
   id: string;
   data: string;
   scontr_cash: number;
+  scontr_pos: number | null;
+  scontr_totale: number | null;
+  scontr_art74_22: number | null;
   drop_cash: number;
   monete_precedenti: number;
   contanti_reali: number;
@@ -25,6 +28,9 @@ export default function ChiusurePage() {
   const [form, setForm] = useState({
     data: "",
     scontrCash: "",
+    scontrPos: "",
+    scontrTotale: "",
+    scontrArt74: "",
     dropCash: "",
     monetePrecedenti: "",
     contantiReali: "",
@@ -83,9 +89,11 @@ export default function ChiusurePage() {
     setError(null);
 
     const scontrCash = parseEuro(form.scontrCash);
+    const scontrPos = parseEuro(form.scontrPos || "0");
     const dropCash = parseEuro(form.dropCash);
     const monetePrecedenti = parseEuro(form.monetePrecedenti);
     const contantiReali = parseEuro(form.contantiReali);
+    const scontrArt74 = parseEuro(form.scontrArt74 || "0");
 
     if (
       !form.data ||
@@ -97,6 +105,24 @@ export default function ChiusurePage() {
       setError("Controlla data e importi: solo € con due decimali.");
       return;
     }
+
+    // Scontrinato totale = cash + POS (info per KPI, NON entra nel Cash Teorico)
+    const scontrTotale =
+      scontrCash + (Number.isFinite(scontrPos) ? scontrPos : 0);
+
+    setForm((f) => ({
+      ...f,
+      scontrTotale: scontrTotale.toLocaleString("it-IT", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }),
+      scontrArt74: Number.isFinite(scontrArt74)
+        ? scontrArt74.toLocaleString("it-IT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })
+        : f.scontrArt74
+    }));
 
     const computed = computeChiusura({
       scontrCash,
@@ -122,10 +148,19 @@ export default function ChiusurePage() {
 
     const { cashTeorico, fondoCassa } = result;
 
+    const scontrCash = parseEuro(form.scontrCash);
+    const scontrPos = parseEuro(form.scontrPos || "0");
+    const scontrTotale =
+      scontrCash + (Number.isFinite(scontrPos) ? scontrPos : 0);
+    const scontrArt74 = parseEuro(form.scontrArt74 || "0");
+
     const supabase = getSupabaseClient();
     const { error } = await supabase.from("chiusure").insert({
       data: form.data,
-      scontr_cash: parseEuro(form.scontrCash),
+      scontr_cash: scontrCash,
+      scontr_pos: Number.isFinite(scontrPos) ? scontrPos : 0,
+      scontr_totale: scontrTotale,
+      scontr_art74_22: Number.isFinite(scontrArt74) ? scontrArt74 : 0,
       drop_cash: parseEuro(form.dropCash),
       monete_precedenti: parseEuro(form.monetePrecedenti),
       contanti_reali: parseEuro(form.contantiReali),
@@ -261,6 +296,21 @@ export default function ChiusurePage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
+                <span className="text-xs text-slate-300">Scontrinati POS (€)</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={form.scontrPos}
+                  onChange={(e) =>
+                    handleChange("scontrPos", e.target.value)
+                  }
+                  className="rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-xs"
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1">
                 <span className="text-xs text-slate-300">
                   Monete di oggi (€)
                 </span>
@@ -275,6 +325,32 @@ export default function ChiusurePage() {
                   className="rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-xs"
                 />
               </label>
+              <div className="grid grid-rows-2 gap-1 text-xs text-slate-300">
+                <div>
+                  <span className="block mb-1">Scontrinato totale (€)</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={form.scontrTotale}
+                    readOnly
+                    className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-2 py-1.5 text-[11px] text-slate-300"
+                  />
+                </div>
+                <div>
+                  <span className="block mb-1">Art. 74 IVA 22% (€)</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={form.scontrArt74}
+                    onChange={(e) =>
+                      handleChange("scontrArt74", e.target.value)
+                    }
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-[11px]"
+                  />
+                </div>
+              </div>
             </div>
             <div className="flex gap-2 mt-2">
               <button
@@ -337,10 +413,13 @@ export default function ChiusurePage() {
                   ScontrCash
                 </th>
                 <th className="px-2 py-1 text-right font-medium text-slate-300">
-                  DropCash
+                  ScontrPOS
                 </th>
                 <th className="px-2 py-1 text-right font-medium text-slate-300">
-                  MonetePrec
+                  ScontrTot
+                </th>
+                <th className="px-2 py-1 text-right font-medium text-slate-300">
+                  DropCash
                 </th>
                 <th className="px-2 py-1 text-right font-medium text-slate-300">
                   ContantiReali
@@ -352,7 +431,10 @@ export default function ChiusurePage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="odd:bg-slate-900/80 even:bg-slate-900/60">
+                <tr
+                  key={r.id}
+                  className="odd:bg-slate-900/80 even:bg-slate-900/60"
+                >
                   <td className="px-2 py-1 text-left text-slate-200">
                     {r.data}
                   </td>
@@ -360,10 +442,13 @@ export default function ChiusurePage() {
                     {formatEuro(r.scontr_cash)}
                   </td>
                   <td className="px-2 py-1 text-right text-slate-100">
-                    {formatEuro(r.drop_cash)}
+                    {formatEuro(r.scontr_pos ?? 0)}
                   </td>
                   <td className="px-2 py-1 text-right text-slate-100">
-                    {formatEuro(r.monete_precedenti ?? 0)}
+                    {formatEuro(r.scontr_totale ?? r.scontr_cash ?? 0)}
+                  </td>
+                  <td className="px-2 py-1 text-right text-slate-100">
+                    {formatEuro(r.drop_cash)}
                   </td>
                   <td className="px-2 py-1 text-right text-slate-100">
                     {formatEuro(r.contanti_reali)}
@@ -376,7 +461,7 @@ export default function ChiusurePage() {
               {rows.length === 0 && (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="px-2 py-3 text-center text-slate-400"
                   >
                     Nessuna chiusura salvata ancora.

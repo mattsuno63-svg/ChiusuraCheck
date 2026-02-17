@@ -7,6 +7,7 @@ import { formatEuro } from "@/lib/cashMath";
 type ChiusuraRow = {
   data: string;
   scontr_cash: number;
+  scontr_totale: number | null;
   fondo_cassa: number;
 };
 
@@ -61,7 +62,7 @@ export default function ReportPage() {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from("chiusure")
-      .select("data,scontr_cash,fondo_cassa")
+      .select("data,scontr_cash,scontr_totale,fondo_cassa")
       .gte("data", from)
       .lte("data", to)
       .order("data", { ascending: true });
@@ -102,7 +103,8 @@ export default function ReportPage() {
       const existing =
         map.get(key) ?? { totaleFondo: 0, totaleScontrini: 0, dates: [] };
       existing.totaleFondo += c.fondo_cassa ?? 0;
-      existing.totaleScontrini += c.scontr_cash ?? 0;
+      const base = c.scontr_totale ?? c.scontr_cash ?? 0;
+      existing.totaleScontrini += base;
       existing.dates.push(c.data);
       map.set(key, existing);
     }
@@ -138,7 +140,8 @@ export default function ReportPage() {
       const existing =
         map.get(key) ?? { totaleFondo: 0, totaleScontrini: 0 };
       existing.totaleFondo += c.fondo_cassa ?? 0;
-      existing.totaleScontrini += c.scontr_cash ?? 0;
+      const base = c.scontr_totale ?? c.scontr_cash ?? 0;
+      existing.totaleScontrini += base;
       map.set(key, existing);
     }
 
@@ -188,12 +191,12 @@ export default function ReportPage() {
         );
       });
     } else {
-      rows.push("data,scontr_cash,fondo_cassa");
+      rows.push("data,scontr_totale,fondo_cassa");
       chiusure.forEach((c) => {
         rows.push(
           [
             c.data,
-            (c.scontr_cash ?? 0).toFixed(2),
+            (c.scontr_totale ?? c.scontr_cash ?? 0).toFixed(2),
             (c.fondo_cassa ?? 0).toFixed(2)
           ].join(",")
         );
@@ -422,7 +425,7 @@ export default function ReportPage() {
                   Data
                 </th>
                 <th className="px-2 py-1 text-right font-medium text-slate-300">
-                  ScontrCash
+                  ScontrTot
                 </th>
                 <th className="px-2 py-1 text-right font-medium text-slate-300">
                   FondoCassa
@@ -437,7 +440,7 @@ export default function ReportPage() {
                 >
                   <td className="px-2 py-1 text-left">{c.data}</td>
                   <td className="px-2 py-1 text-right">
-                    {formatEuro(c.scontr_cash ?? 0)}
+                    {formatEuro(c.scontr_totale ?? c.scontr_cash ?? 0)}
                   </td>
                   <td className="px-2 py-1 text-right">
                     {formatEuro(c.fondo_cassa ?? 0)}

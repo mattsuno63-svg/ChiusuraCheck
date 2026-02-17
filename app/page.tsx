@@ -8,6 +8,7 @@ import { formatEuro } from "@/lib/cashMath";
 type ChiusuraAgg = {
   data: string;
   scontr_cash: number;
+  scontr_totale: number | null;
   fondo_cassa: number;
 };
 
@@ -48,7 +49,7 @@ export default function DashboardPage() {
     const [cRes, eRes, uRes] = await Promise.all([
       supabase
         .from("chiusure")
-        .select("data,scontr_cash,fondo_cassa")
+        .select("data,scontr_cash,scontr_totale,fondo_cassa")
         .gte("data", start)
         .lte("data", end),
       supabase
@@ -77,10 +78,10 @@ export default function DashboardPage() {
   }
 
   const kpi = useMemo(() => {
-    const ricaviScontrini = chiusure.reduce(
-      (acc, c) => acc + (c.scontr_cash ?? 0),
-      0
-    );
+    const ricaviScontrini = chiusure.reduce((acc, c) => {
+      const base = c.scontr_totale ?? c.scontr_cash ?? 0;
+      return acc + base;
+    }, 0);
     const ricaviImponibiliExtra = entrate.reduce(
       (acc, e) => acc + (e.imponibile ?? 0),
       0
