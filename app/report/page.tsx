@@ -230,7 +230,7 @@ export default function ReportPage() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-slate-950/70 p-4 text-sm flex flex-col gap-3 h-full">
+    <div className="glass-soft rounded-3xl p-4 text-sm flex flex-col gap-3 h-full">
       <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 text-xs">
         <div>
           <h1 className="text-base font-semibold mb-1">
@@ -298,7 +298,7 @@ export default function ReportPage() {
         </p>
       )}
 
-      <section className="flex-1 overflow-auto rounded-2xl border border-slate-800 bg-slate-950/80 text-xs">
+      <section className="flex-1 overflow-auto rounded-2xl border border-slate-800/70 bg-slate-950/80 text-xs">
         {mode === "weekly" && (
           <table className="min-w-full text-[11px]">
             <thead className="bg-slate-900/90 sticky top-0 z-10">

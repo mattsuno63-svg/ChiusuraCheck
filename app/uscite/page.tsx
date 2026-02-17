@@ -163,7 +163,7 @@ export default function UscitePage() {
 
   return (
     <div className="flex flex-col gap-4 h-full text-sm">
-      <section className="rounded-2xl border border-slate-800/80 bg-slate-950/70 p-4 shadow-lg shadow-black/60">
+      <section className="glass-soft rounded-3xl p-4 sm:p-5">
         <h1 className="text-base font-semibold mb-3">
           Uscite, assegni e scadenze
         </h1>
@@ -278,7 +278,7 @@ export default function UscitePage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-800/80 bg-slate-950/70 p-3 shadow-inner shadow-black/60 flex-1 overflow-auto text-xs">
+      <section className="glass-soft rounded-3xl p-3 sm:p-4 flex-1 overflow-auto text-xs">
         <div className="flex items-center justify-between mb-2">
           <span className="font-semibold text-slate-200">
             Uscite & scadenze

@@ -213,7 +213,7 @@ export default function ChiusurePage() {
 
   return (
     <div className="flex flex-col gap-4 h-full">
-      <section className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 shadow-lg shadow-black/60">
+      <section className="glass-soft p-4 sm:p-5 rounded-3xl">
         <h1 className="text-base font-semibold mb-3">
           Chiusura Giornaliera (Supabase)
         </h1>
@@ -396,7 +396,7 @@ export default function ChiusurePage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-800/80 bg-slate-950/70 p-3 shadow-inner shadow-black/60 flex-1 overflow-auto">
+      <section className="glass-soft rounded-3xl p-3 sm:p-4 flex-1 overflow-auto">
         <div className="flex items-center justify-between mb-2 text-xs">
           <span className="font-semibold text-slate-200">
             Storico ultime chiusure
