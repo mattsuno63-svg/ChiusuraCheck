@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
   computeChiusura,
   formatEuro,
@@ -42,6 +42,7 @@ export default function ChiusurePage() {
   }, []);
 
   async function loadLastChiusure() {
+    const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from("chiusure")
       .select("*")
@@ -121,6 +122,7 @@ export default function ChiusurePage() {
 
     const { cashTeorico, fondoCassa } = result;
 
+    const supabase = getSupabaseClient();
     const { error } = await supabase.from("chiusure").insert({
       data: form.data,
       scontr_cash: parseEuro(form.scontrCash),

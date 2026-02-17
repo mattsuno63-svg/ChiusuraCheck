@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getSupabaseClient } from "@/lib/supabaseClient";
 import { formatEuro } from "@/lib/cashMath";
 
 type ChiusuraAgg = {
@@ -34,6 +34,7 @@ export default function DashboardPage() {
   }, []);
 
   async function loadData() {
+    const supabase = getSupabaseClient();
     setLoading(true);
 
     const today = new Date();

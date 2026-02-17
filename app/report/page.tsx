@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getSupabaseClient } from "@/lib/supabaseClient";
 import { formatEuro } from "@/lib/cashMath";
 
 type ChiusuraRow = {
@@ -58,6 +58,7 @@ export default function ReportPage() {
     setLoading(true);
     setError(null);
 
+    const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from("chiusure")
       .select("data,scontr_cash,fondo_cassa")

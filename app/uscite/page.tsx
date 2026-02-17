@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getSupabaseClient } from "@/lib/supabaseClient";
 import { formatEuro, parseEuro } from "@/lib/cashMath";
 
 type UscitaRow = {
@@ -44,6 +44,7 @@ export default function UscitePage() {
 
   // Affitto 350€ auto-primo giorno mese (se non esiste già)
   async function ensureAffittoForCurrentMonth(todayIso: string) {
+    const supabase = getSupabaseClient();
     const year = todayIso.slice(0, 4);
     const month = todayIso.slice(5, 7);
     const firstDay = `${year}-${month}-01`;
@@ -78,6 +79,7 @@ export default function UscitePage() {
   }
 
   async function loadUscite() {
+    const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from("uscite")
       .select("*")
@@ -117,6 +119,7 @@ export default function UscitePage() {
     const dataScad = computeScadenza(form.data_mov, form.giorni_scadenza);
 
     setSaving(true);
+    const supabase = getSupabaseClient();
     const { error } = await supabase.from("uscite").insert({
       data_mov: form.data_mov,
       descrizione: form.descrizione,

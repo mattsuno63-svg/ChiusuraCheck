@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getSupabaseClient } from "@/lib/supabaseClient";
 import { formatEuro, parseEuro } from "@/lib/cashMath";
 
 type EntrataRow = {
@@ -50,6 +50,7 @@ export default function EntratePage() {
   }, []);
 
   async function loadEntrate() {
+    const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from("entrate_extra")
       .select("*")
@@ -108,6 +109,7 @@ export default function EntratePage() {
     setSaving(true);
     setError(null);
 
+    const supabase = getSupabaseClient();
     const lordo = parseEuro(form.importoLordo);
     const ivaOpt = IVA_OPTIONS[form.ivaIndex];
     const ivaPercent =
